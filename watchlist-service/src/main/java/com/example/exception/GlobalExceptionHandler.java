@@ -44,4 +44,21 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
+
+    @ExceptionHandler(MovieServiceUnavailableException.class)
+    public ResponseEntity<ErrorMessage> movieServiceUnavailableException(
+            MovieServiceUnavailableException ex,
+            HttpServletRequest request
+    ){
+        ErrorMessage error = ErrorMessage
+                .builder()
+                .timeStamp(LocalDateTime.now())
+                .status(HttpStatus.SERVICE_UNAVAILABLE.value())
+                .error(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase())
+                .path(request.getRequestURI())
+                .message(ex.getMessage())
+                .build();
+
+        return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
+    }
 }

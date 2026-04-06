@@ -1,5 +1,6 @@
 package com.example.service;
 
+import com.example.component.MovieServiceComponent;
 import com.example.dtos.WatchListItemRequest;
 import com.example.dtos.WatchListItemResponse;
 import com.example.exception.MovieIdNotFoundException;
@@ -22,6 +23,7 @@ public class WatchListService {
     private final WatchListItemRepo watchListRepo;
     private final UserRepo userRepo;
     private final WebClient.Builder webclientBuilder;
+    private final MovieServiceComponent movieServiceComponent;
 
     public String getHome(){
         String value = webclientBuilder
@@ -34,19 +36,15 @@ public class WatchListService {
         return value;
     }
 
-    @Transactional
     public WatchListItemResponse addWatchListItem(@NonNull WatchListItemRequest request){
         log.info("Entering AddWatchListItem");
         User user = userRepo.findById(request.getUserId()).orElseThrow(() -> new UserNotFoundException("User not found for Id : " + request.getUserId()));
         log.info("Found user");
         log.info("Enter webclient");
-        Boolean isMovieIdAvailable = webclientBuilder.build()
-                .get()
-                .uri("http://movie-service/api/movie/exist/{id}", request.getMovieId())
-                .retrieve()
-                .bodyToMono(Boolean.class)
-                .block();
+
+        Boolean isMovieIdAvailable = movieServiceComponent.isMovieIdAvailable(request.getMovieId()).join();
         log.info("Found inMovieIdAvailable");
+
         if(Boolean.FALSE.equals(isMovieIdAvailable)){
             throw new MovieIdNotFoundException("Movie Id : " + request.getMovieId() + " Not Found");
         }
